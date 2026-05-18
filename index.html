@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universe Idler: Clean UI Edition</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            
+            /* ป้องกันการลากคลุมตัวหนังสือและรูปภาพทั้งหน้าจอเกม (ยกเว้นกล่องข้อความถ้ามี) */
+            -webkit-user-select: none; /* Safari */
+            -ms-user-select: none;     /* IE 10+ */
+            user-select: none;         /* Standard syntax */
+        }
+
+        body {
+            background-color: #080710;
+            color: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #c084fc;
+            font-size: 2.3rem;
+            text-shadow: 0 0 15px rgba(168, 85, 247, 0.4);
+        }
+
+        .dashboard {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            max-width: 700px;
+            margin-bottom: 20px;
+        }
+
+        .res-box {
+            flex: 1;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid #1e293b;
+        }
+
+        .cosmic-res { background: rgba(14, 165, 233, 0.08); border-color: #0ea5e9; }
+        .cosmic-res h3 { color: #38bdf8; font-size: 1rem; }
+
+        .life-res { background: rgba(16, 185, 129, 0.08); border-color: #10b981; }
+        .life-res h3 { color: #34d399; font-size: 1rem; }
+
+        .res-amount { font-size: 1.6rem; font-weight: bold; margin: 3px 0; }
+        .res-ps { font-size: 0.85rem; color: #94a3b8; }
+
+        .tabs-container {
+            display: flex;
+            width: 100%;
+            max-width: 700px;
+            background: #111827;
+            padding: 5px;
+            border-radius: 10px;
+            border: 1px solid #1e293b;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s;
+            /* ป้องกันการไฮไลต์สีน้ำเงินรอบปุ่มเวลาดับเบิลคลิกบนโทรศัพท์มือถือ */
+            -webkit-tap-highlight-color: transparent; 
+        }
+
+        .tab-btn:hover {
+            color: #f8fafc;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .tab-btn.active[data-tab="cosmic"] {
+            background: #0ea5e9;
+            color: white;
+            box-shadow: 0 0 10px rgba(14, 165, 233, 0.4);
+        }
+
+        .tab-btn.active[data-tab="life"] {
+            background: #10b981;
+            color: white;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+        }
+
+        .tab-content {
+            display: none;
+            width: 100%;
+            max-width: 700px;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #1e293b;
+            min-height: 400px;
+        }
+
+        .tab-content.active { display: block; }
+
+        .action-zone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        .click-btn {
+            padding: 12px 30px;
+            border-radius: 30px;
+            border: none;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.1s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .click-btn:active { transform: scale(0.95); }
+        
+        .cosmic-click { background: linear-gradient(135deg, #0ea5e9, #2563eb); box-shadow: 0 0 15px rgba(14, 165, 233, 0.3); }
+        .life-click { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 0 15px rgba(16, 185, 129, 0.3); }
+
+        .card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #111827;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            border: 1px solid #1e293b;
+            transition: opacity 0.3s ease;
+        }
+
+        .card.hidden {
+            display: none !important;
+        }
+
+        .card-info { max-width: 70%; }
+        .card-name { font-weight: bold; font-size: 1rem; }
+        .card-desc { font-size: 0.85rem; color: #94a3b8; margin: 4px 0; }
+        .card-count { font-size: 0.85rem; color: #c084fc; font-weight: bold; }
+
+        .buy-btn {
+            padding: 10px 16px;
+            border-radius: 6px;
+            border: none;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.85rem;
+            min-width: 100px;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .cosmic-panel .buy-btn { background-color: #0ea5e9; }
+        .cosmic-panel .buy-btn:hover:not(:disabled) { background-color: #0284c7; }
+        .life-panel .buy-btn { background-color: #10b981; }
+        .life-panel .buy-btn:hover:not(:disabled) { background-color: #059669; }
+
+        .buy-btn:disabled {
+            background-color: #374151 !important;
+            color: #6b7280;
+            cursor: not-allowed;
+        }
+
+        .footer-controls {
+            margin-top: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .prestige-zone {
+            background: rgba(244, 63, 94, 0.08);
+            border: 1px dashed #f43f5e;
+            padding: 12px 20px;
+            border-radius: 10px;
+            text-align: center;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sys-group { display: flex; gap: 10px; }
+
+        .sys-btn {
+            background: #1f2937;
+            color: #d1d5db;
+            border: 1px solid #374151;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .sys-btn:hover { background: #374151; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Universe Idler</h1>
+        <p style="color: #64748b; font-size: 0.9rem; margin-top: 3px;">วิวัฒนาการที่ซ่อนเร้น รอการค้นพบจากความว่างเปล่า</p>
+    </header>
+
+    <div class="dashboard">
+        <div class="res-box cosmic-res">
+            <h3>พลังงานอนุภาค (Particles)</h3>
+            <div class="res-amount" id="txt-particles">0</div>
+            <div class="res-ps" id="txt-pps">+0/วิ</div>
+        </div>
+        <div class="res-box life-res">
+            <h3>ชีวอะตอม (Atoms)</h3>
+            <div class="res-amount" id="txt-atoms">0</div>
+            <div class="res-ps" id="txt-aps">+0/วิ</div>
+        </div>
+    </div>
+
+    <div class="tabs-container">
+        <button class="tab-btn active" data-tab="cosmic">1. ฝั่งจักรวาล (Cosmic)</button>
+        <button class="tab-btn" data-tab="life">2. ฝั่งสิ่งมีชีวิต (Life)</button>
+    </div>
+
+    <!-- TAB ที่ 1: ฝั่งจักรวาล -->
+    <div class="tab-content active cosmic-panel" id="tab-cosmic">
+        <div class="action-zone">
+            <button class="click-btn cosmic-click" id="btn-click-particle">กระตุ้นควอนตัม Particle (+1)</button>
+        </div>
+        <div id="list-cosmic"></div>
+    </div>
+
+    <!-- TAB ที่ 2: ฝั่งสิ่งมีชีวิต -->
+    <div class="tab-content life-panel" id="tab-life">
+        <div class="action-zone">
+            <button class="click-btn life-click" id="btn-click-atom">สังเคราะห์สายใย Atom (+1)</button>
+            <div style="font-size: 0.8rem; color: #6ee7b7; margin-top: 8px;" id="txt-synergy-bonus">
+                (ระบบผลิตเสริมให้อัตโนมัติ: +0 อะตอม/วิ)
+            </div>
+        </div>
+        <div id="list-life"></div>
+    </div>
+
+    <div class="footer-controls">
+        <div class="prestige-zone">
+            <div style="text-align: left;">
+                <div style="font-size: 0.9rem; color: #fda4af; font-weight: bold;">เศษเสี้ยวเอกภพ (Prestige): <span id="txt-shards">0</span> ชิ้น</div>
+                <div style="font-size: 0.8rem; color: #94a3b8;">โบนัสการผลิตถาวร: <span id="txt-prestige-bonus">+0%</span></div>
+            </div>
+            <button class="sys-btn" id="btn-prestige" onclick="doBigCrunch()" style="color: #f43f5e; font-weight: bold; border-color: #f43f5e;" disabled>Big Crunch</button>
+        </div>
+        
+        <div class="sys-group">
+            <button class="sys-btn" onclick="saveGame()">บันทึกเกม</button>
+            <button class="sys-btn" onclick="hardReset()" style="color: #fca5a5;">รีเซ็ตข้อมูลทั้งหมด</button>
+        </div>
+    </div>
+
+    <script>
+        // --- ข้อมูลสถานะเกม ---
+        const DEFAULT_STATE = {
+            particles: 0,
+            atoms: 0,
+            cosmicShards: 0,
+            totalParticlesLifetime: 0, 
+            totalAtomsLifetime: 0,     
+            cosmicUpgrades: { quark: 0, hydrogen: 0, star: 0, galaxy: 0 },
+            lifeUpgrades: { organic: 0, rna: 0, prokaryote: 0, eukaryote: 0 }
+        };
+
+        let game = JSON.parse(JSON.stringify(DEFAULT_STATE));
+
+        const cosmicData = [
+            { id: 'quark', name: 'อนุภาคควาร์ก', baseCost: 15, pps: 0.1, atomBonus: 0.02, desc: 'ระเบิดอนุภาคพื้นฐาน และแตกแขนงพลังงานให้ฝั่งสิ่งมีชีวิต' },
+            { id: 'hydrogen', name: 'กลุ่มแก๊สไฮโดรเจน', baseCost: 100, pps: 1.0, atomBonus: 0.10, desc: 'รวบรวมกลุ่มสสารทางกายภาพ เอื้อต่อการสร้างสารอินทรีย์' },
+            { id: 'star', name: 'ดาวฤกษ์ดวงแรก', baseCost: 1200, pps: 9.0, atomBonus: 1.20, desc: 'สร้างแสงสว่างและความร้อนเพื่อกระตุ้นรหัสชีวภาพ' },
+            { id: 'galaxy', name: 'โครงข่ายดาราจักร', baseCost: 15000, pps: 75.0, atomBonus: 12.00, desc: 'แรงโน้มถ่วงมหาศาลช่วยบดและเหวี่ยงธาตุอาหารให้ฟอร์มเซลล์' }
+        ];
+
+        const lifeData = [
+            { id: 'organic', name: 'ซุปสารอินทรีย์แรกเริ่ม', baseCost: 50, aps: 0.5, desc: 'สายพานเคมีที่เป็นรากฐานสำคัญของชีวิต' },
+            { id: 'rna', name: 'โมเลกุลสารรหัส RNA', baseCost: 600, aps: 4.0, desc: 'โครงสร้างเริ่มต้นการคัดลอกตัวเองของรหัสพันธุกรรม' },
+            { id: 'prokaryote', name: 'แบคทีเรียเดี่ยว (Prokaryote)', baseCost: 7000, aps: 32.0, desc: 'สิ่งมีชีวิตเซลล์เดียวขนาดเล็กที่เปลี่ยนโลกสู่ยุคใหม่' },
+            { id: 'eukaryote', name: 'เซลล์สมบูรณ์ (Eukaryote)', baseCost: 95000, aps: 240.0, desc: 'เซลล์ที่ซับซ้อนและมีนิวเคลียส พร้อมเติบโตไปในระดับสูง' }
+        ];
+
+        // --- ระบบสลับหน้าแท็บ ---
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabButtons.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                const targetTab = btn.getAttribute('data-tab');
+                if(targetTab === 'cosmic') document.getElementById('tab-cosmic').classList.add('active');
+                if(targetTab === 'life') document.getElementById('tab-life').classList.add('active');
+            });
+        });
+
+        // --- ฟังก์ชันคำนวณภายในเกม ---
+        function getCost(item, currentCount) {
+            return Math.floor(item.baseCost * Math.pow(1.15, currentCount));
+        }
+
+        function getPrestigeMult() {
+            return 1 + (game.cosmicShards * 0.25);
+        }
+
+        function getPps() {
+            let total = 0;
+            cosmicData.forEach(c => { total += (game.cosmicUpgrades[c.id] || 0) * c.pps; });
+            return total * getPrestigeMult();
+        }
+
+        function getBaseAps() {
+            let total = 0;
+            lifeData.forEach(l => { total += (game.lifeUpgrades[l.id] || 0) * l.aps; });
+            return total * getPrestigeMult();
+        }
+
+        function getSynergyAps() {
+            let synergy = 0;
+            cosmicData.forEach(c => { synergy += (game.cosmicUpgrades[c.id] || 0) * c.atomBonus; });
+            return synergy * getPrestigeMult();
+        }
+
+        function getApsTotal() {
+            return getBaseAps() + getSynergyAps();
+        }
+
+        function calcPendingShards() {
+            if (game.totalParticlesLifetime < 1000000) return 0;
+            return Math.floor(Math.sqrt(game.totalParticlesLifetime / 1000000));
+        }
+
+        // --- ระบบอัปเดตหน้าจอโชว์ผลลัพธ์ ---
+        function updateUI() {
+            document.getElementById('txt-particles').innerText = Math.floor(game.particles).toLocaleString();
+            document.getElementById('txt-pps').innerText = `+${getPps().toFixed(1)}/วิ`;
+
+            document.getElementById('txt-atoms').innerText = Math.floor(game.atoms).toLocaleString();
+            document.getElementById('txt-aps').innerText = `+${getApsTotal().toFixed(1)}/วิ`;
+            document.getElementById('txt-synergy-bonus').innerText = `(ระบบผลิตเสริมให้อัตโนมัติ: +${getSynergyAps().toFixed(1)} อะตอม/วิ)`;
+
+            document.getElementById('txt-shards').innerText = game.cosmicShards.toLocaleString();
+            document.getElementById('txt-prestige-bonus').innerText = `+${((getPrestigeMult() - 1) * 100).toFixed(0)}%`;
+
+            const pending = calcPendingShards();
+            const pBtn = document.getElementById('btn-prestige');
+            if (pending > 0) {
+                pBtn.disabled = false;
+                pBtn.innerText = `Big Crunch (+${pending})`;
+            } else {
+                pBtn.disabled = true;
+                pBtn.innerText = `Big Crunch`;
+            }
+
+            cosmicData.forEach(c => {
+                const count = game.cosmicUpgrades[c.id] || 0;
+                const cost = getCost(c, count);
+                const cardElement = document.getElementById(`card-${c.id}`);
+                const btn = document.getElementById(`btn-${c.id}`);
+
+                if (cardElement) {
+                    if (game.totalParticlesLifetime >= c.baseCost || count > 0) {
+                        cardElement.classList.remove('hidden');
+                    } else {
+                        cardElement.classList.add('hidden');
+                    }
+                }
+                if (btn) {
+                    document.getElementById(`cost-${c.id}`).innerText = cost.toLocaleString();
+                    document.getElementById(`count-${c.id}`).innerText = `มีอยู่: ${count.toLocaleString()}`;
+                    btn.disabled = (game.particles < cost);
+                }
+            });
+
+            lifeData.forEach(l => {
+                const count = game.lifeUpgrades[l.id] || 0;
+                const cost = getCost(l, count);
+                const cardElement = document.getElementById(`card-${l.id}`);
+                const btn = document.getElementById(`btn-${l.id}`);
+
+                if (cardElement) {
+                    if (game.totalAtomsLifetime >= l.baseCost || count > 0) {
+                        cardElement.classList.remove('hidden');
+                    } else {
+                        cardElement.classList.add('hidden');
+                    }
+                }
+                if (btn) {
+                    document.getElementById(`cost-${l.id}`).innerText = cost.toLocaleString();
+                    document.getElementById(`count-${l.id}`).innerText = `มีอยู่: ${count.toLocaleString()}`;
+                    btn.disabled = (game.atoms < cost);
+                }
+            });
+        }
+
+        // เรนเดอร์สร้างกล่อง UI รายการอัปเกรด
+        function renderUI() {
+            const cosmicContainer = document.getElementById('list-cosmic');
+            cosmicContainer.innerHTML = '';
+            cosmicData.forEach(c => {
+                cosmicContainer.innerHTML += `
+                    <div class="card hidden" id="card-${c.id}">
+                        <div class="card-info">
+                            <div class="card-name">${c.name}</div>
+                            <div class="card-desc">${c.desc}</div>
+                            <div class="card-desc" style="color:#38bdf8;">+${c.pps} Particle/วิ | +${c.atomBonus} Atom/วิ</div>
+                            <div class="card-count" id="count-${c.id}">มีอยู่: 0</div>
+                        </div>
+                        <button class="buy-btn" id="btn-${c.id}" onclick="buyCosmic('${c.id}')">สร้าง (<span id="cost-${c.id}">0</span>)</button>
+                    </div>`;
+            });
+
+            const lifeContainer = document.getElementById('list-life');
+            lifeContainer.innerHTML = '';
+            lifeData.forEach(l => {
+                lifeContainer.innerHTML += `
+                    <div class="card hidden" id="card-${l.id}">
+                        <div class="card-info">
+                            <div class="card-name">${l.name}</div>
+                            <div class="card-desc">${l.desc}</div>
+                            <div class="card-desc" style="color:#34d399;">+${l.aps} Atom/วิ</div>
+                            <div class="card-count" id="count-${l.id}">มีอยู่: 0</div>
+                        </div>
+                        <button class="buy-btn" id="btn-${l.id}" onclick="buyLife('${l.id}')">พัฒนา (<span id="cost-${l.id}">0</span>)</button>
+                    </div>`;
+            });
+        }
+
+        // --- แอ็กชันเกมเพลย์ ---
+        document.getElementById('btn-click-particle').addEventListener('click', () => {
+            game.particles += 1;
+            game.totalParticlesLifetime += 1;
+            updateUI();
+        });
+
+        document.getElementById('btn-click-atom').addEventListener('click', () => {
+            game.atoms += 1;
+            game.totalAtomsLifetime += 1;
+            updateUI();
+        });
+
+        window.buyCosmic = function(id) {
+            const item = cosmicData.find(c => c.id === id);
+            const count = game.cosmicUpgrades[id] || 0;
+            const cost = getCost(item, count);
+            if (game.particles >= cost) {
+                game.particles -= cost;
+                game.cosmicUpgrades[id] = count + 1;
+                updateUI();
+            }
+        }
+
+        window.buyLife = function(id) {
+            const item = lifeData.find(l => l.id === id);
+            const count = game.lifeUpgrades[id] || 0;
+            const cost = getCost(item, count);
+            if (game.atoms >= cost) {
+                game.atoms -= cost;
+                game.lifeUpgrades[id] = count + 1;
+                updateUI();
+            }
+        }
+
+        window.doBigCrunch = function() {
+            const pending = calcPendingShards();
+            if (pending >= 1) {
+                if (confirm(`คุณต้องการทำ Big Crunch หรือไม่?\nข้อมูลทั้งหมดจะเซ็ตศูนย์ใหม่เพื่อรับแต้มจุติเร่งความเร็วถาวร`)) {
+                    game.cosmicShards += pending;
+                    game.particles = 0;
+                    game.atoms = 0;
+                    game.totalParticlesLifetime = 0;
+                    game.totalAtomsLifetime = 0;
+                    game.cosmicUpgrades = { quark: 0, hydrogen: 0, star: 0, galaxy: 0 };
+                    game.lifeUpgrades = { organic: 0, rna: 0, prokaryote: 0, eukaryote: 0 };
+                    saveGame();
+                    updateUI();
+                }
+            }
+        }
+
+        // --- ระบบคลังเซฟข้อมูล ---
+        function saveGame() {
+            localStorage.setItem('universe_idler_cleanui_save', JSON.stringify(game));
+        }
+
+        function loadGame() {
+            const saved = localStorage.getItem('universe_idler_cleanui_save');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                game = Object.assign({}, DEFAULT_STATE, parsed);
+                game.cosmicUpgrades = Object.assign({}, DEFAULT_STATE.cosmicUpgrades, parsed.cosmicUpgrades || {});
+                game.lifeUpgrades = Object.assign({}, DEFAULT_STATE.lifeUpgrades, parsed.lifeUpgrades || {});
+            }
+        }
+
+        function hardReset() {
+            if (confirm("ล้างข้อมูลคลังเกมทั้งหมดและเริ่มชีวิตในจักรวาลใหม่ตั้งแต่ศูนย์?")) {
+                localStorage.removeItem('universe_idler_cleanui_save');
+                game = JSON.parse(JSON.stringify(DEFAULT_STATE));
+                updateUI();
+            }
+        }
+
+        // --- เกมลูปทำงานเบื้องหลัง ---
+        setInterval(() => {
+            const pps = getPps();
+            const aps = getApsTotal();
+
+            game.particles += (pps / 10);
+            game.totalParticlesLifetime += (pps / 10);
+            
+            game.atoms += (aps / 10);
+            game.totalAtomsLifetime += (aps / 10);
+
+            updateUI();
+        }, 100);
+
+        setInterval(saveGame, 20000);
+
+        // เปิดใช้งานระบบ
+        loadGame();
+        renderUI();
+        updateUI();
+    </script>
+</body>
+</html>
